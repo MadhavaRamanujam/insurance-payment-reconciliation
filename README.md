@@ -1,171 +1,97 @@
 # Insurance Payment Reconciliation
 
-# Overview
+A small prototype for reconciling a bulk insurance payment against the
+claims that the clinic expected to receive.
 
-A small prototype that reconciles a bulk insurance remittance against
-expected claims from a mock PMS ledger.
+The prototype uses the provided files in `data/` and supports both the
+clean CSV remittance and the messy text remittance.
 
-The system supports both the provided clean CSV remittance and the
-provided messy text remittance.
+## What it does
 
-# Features
+The application:
 
-- Parses clean CSV remittance data
-- Parses messy free-text remittance data
-- Normalizes patient names and dates
-- Matches payments to expected claims using:
-  - patient name
-  - date of service
-  - procedure code
-- Detects provider mismatches
-- Detects amount/allowed/adjustment discrepancies
-- Handles secondary coverage pending
-- Calculates patient responsibility
-- Reconciles allocated payments against the bulk payment total
-- Returns structured JSON through FastAPI
-- Provides a minimal browser-based review table
-- Includes unit and end-to-end tests
+- reads the expected claims from `expected_claims.json`
+- parses the clean CSV remittance
+- parses the messy text remittance
+- matches payment lines to claims using patient, date of service and
+  procedure code
+- normalizes patient names so different formats can still match
+- checks whether the payment provider matches the expected provider
+- calculates the remaining patient balance
+- handles secondary insurance that is still pending
+- flags billed/allowed amount differences
+- checks that the individual payments add up to the bulk payment
+- exposes the result through a small FastAPI API
+- displays the results in a simple review table
 
-# Matching Logic
+## How matching works
 
-Payment lines are matched to expected claims using normalized:
+There is no claim ID in the remittance, so I used:
 
-1. Patient name
-2. Date of service
-3. Procedure code
+`patient name + date of service + procedure code`
 
-Provider is intentionally not part of the initial matching key.
-This allows provider mismatches to be detected after the claim has
-been matched.
+as the matching fields.
 
-If there is no unique match, the payment is flagged rather than
-silently assigned.
+Patient names are normalized before matching. For example:
 
-# Edge Cases
+`O'Brien, James`
 
-# Provider mismatch
+and
 
-The payment provider is compared against the provider expected by
-the ledger after matching.
+`James O'Brien`
 
-A mismatch produces:
+should refer to the same person.
+
+I did not include the provider in the matching key. This is intentional
+because a provider mismatch is one of the cases that needs to be
+identified. Once a claim is matched, the payment provider is compared
+with the provider from the expected claims file.
+
+If a payment cannot be uniquely matched, it is flagged instead of
+guessing.
+
+## Cases handled
+
+### Provider mismatch
+
+A payment can match a claim correctly while still being credited to
+the wrong provider.
+
+This is flagged as:
 
 `PROVIDER_MISMATCH`
 
-# Secondary pending
+### Secondary payment pending
 
-If the claim has secondary coverage and the remittance indicates
-that primary payment has been received while secondary coverage is
-still pending, the remaining amount is not treated as a current
-patient balance.
+For a claim with secondary coverage, if the remittance indicates that
+the primary payment was received but the secondary claim is still
+pending, I don't treat the remaining amount as a patient balance yet.
 
-The line receives:
+The line is flagged as:
 
 `SECONDARY_PENDING`
 
-and the calculated patient balance is zero.
-
 ### Amount discrepancy
 
-When billed and allowed amounts differ, the line receives:
+If the billed amount and allowed amount are different, the line is
+flagged as:
 
 `AMOUNT_DISCREPANCY`
 
-The patient balance is calculated as:
+The normal patient balance calculation is:
 
-billed - insurance paid - adjustment
+`billed - insurance paid - adjustment`
 
-unless secondary coverage is pending.
+For the secondary-pending case, the patient balance is kept at zero.
 
-# Bulk reconciliation
+### Bulk payment
 
-The allocated insurance payments are summed and compared with the
-stated bulk payment total.
+The individual insurance payments are summed and compared with the
+bulk payment total from the remittance.
 
-Variance:
+For the provided data:
 
-bulk total - allocated payment sum
+- Bulk total: $1,693
+- Allocated: $1,693
+- Variance: $0
 
-The supplied batch reconciles to a variance of $0.00.
-
-# Unfamiliar Library / Technique
-
-I used Pydantic models for structured validation of expected claims,
-remittance lines, and reconciliation results.
-
-Learning time: approximately [ACTUAL TIME] minutes.
-
-I used Pydantic to make the data passed between parsing, matching,
-reconciliation, and the API explicit and validated.
-
-# Testing
-
-The test suite covers:
-
-- Clean remittance matching
-- Name normalization
-- Provider mismatch
-- Secondary-pending handling
-- Adjustment calculation
-- Messy remittance parsing
-- Bulk payment reconciliation
-- End-to-end messy remittance reconciliation
-
-Run:
-
-`python -m pytest -v`
-
-# Running Locally
-
-Create and activate a virtual environment:
-
-`python3 -m venv .venv`
-
-`source .venv/bin/activate`
-
-Install dependencies:
-
-`pip install -r requirements.txt`
-
-Start the application:
-
-`python -m uvicorn app.main:app --reload`
-
-Open:
-
-`http://127.0.0.1:8000`
-
-API documentation:
-
-`http://127.0.0.1:8000/docs`
-
-# Timebox Reflection
-
-Total exercise time: approximately 3 hours.
-
-The core reconciliation logic, parsing, matching, edge-case handling,
-tests, API, and minimal review UI were prioritized.
-
-With more time I would:
-
-- Add more robust parsing for additional remittance formats
-- Add configurable matching confidence and ambiguity handling
-- Add more comprehensive malformed-data tests
-- Add richer UI filtering and review workflows
-- Add persistence and audit history
-- Add stronger API-level validation and error reporting
-
-# Deliberately Cut
-
-To stay within the timebox, I deliberately did not implement:
-
-- Authentication
-- Database persistence
-- Upload workflows
-- Approval/posting workflows
-- Advanced UI styling
-- Search/filter functionality
-- Production deployment infrastructure
-
-The focus was kept on correct reconciliation logic, robust parsing,
-edge-case detection, testing, and a minimal review interface.
