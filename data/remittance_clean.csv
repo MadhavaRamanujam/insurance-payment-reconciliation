@@ -1,0 +1,6 @@
+carrier,eft_number,payment_date,bulk_total,patient_name,date_of_service,provider_paid,procedure_code,billed_amount,allowed_amount,insurance_paid,adjustment,patient_responsibility,notes
+Northwind Insurance,EFT88213004,2026-07-10,1693.00,Robert Smith,2026-06-15,Dr. Adams,D2740,1200.00,1200.00,840.00,0.00,360.00,
+Northwind Insurance,EFT88213004,2026-07-10,1693.00,Maria Gonzalez,2026-06-16,Dr. Boone,D1110,150.00,150.00,120.00,0.00,30.00,
+Northwind Insurance,EFT88213004,2026-07-10,1693.00,James OBrien,2026-06-16,Dr. Adams,D0220,500.00,500.00,300.00,0.00,200.00,primary payment only
+Northwind Insurance,EFT88213004,2026-07-10,1693.00,Aisha Khan,2026-06-17,Dr. Adams,D2392,260.00,225.00,208.00,35.00,17.00,
+Northwind Insurance,EFT88213004,2026-07-10,1693.00,Thomas Wright,2026-06-18,Dr. Boone,D4341,300.00,300.00,225.00,0.00,75.00,

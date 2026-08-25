@@ -1,0 +1,24 @@
+NORTHWIND INSURANCE - REMITTANCE ADVICE (synthetic sample)
+EFT #: EFT88213004      Deposit Date: 07/10/2026
+Bulk Payment Total: $1,693.00
+=====================================================================
+
+Patient: Smith, Robert    DOS: 06/15/2026   Provider: Dr. Adams
+  Proc D2740  Billed 1,200.00   Allowed 1,200.00   Paid 840.00   Adj 0.00   PatResp 360.00
+
+Patient: Gonzalez, Maria   DOS: 6/16/26   Provider: Dr. Boone
+  Proc: D1110 | Billed: $150.00 | Allowed: $150.00 | Paid: $120.00 | Adj: $0.00 | Pt Resp: $30.00
+
+Patient: O'Brien, James    DOS 06/16/2026    Provider: Dr Adams
+  D0220 ...... billed 500.00 allowed 500.00 paid 300.00 adj 0.00 patient 200.00
+  ** NOTE: primary paid; secondary coverage on file, claim still pending **
+
+Patient : Khan, Aisha   DOS: 2026-06-17   Provider: Dr. Adams
+  Proc D2392   Billed 260   Allowed 225   Paid 208   Adjustment 35   PatientResp 17
+
+Patient: Wright, Thomas   DOS: 06/18/2026  Provider: Dr. Boone
+  Proc D4341  Billed 300.00  Allowed 300.00  Paid 225.00  Adj 0.00  PatResp 75.00
+
+---------------------------------------------------------------------
+SUM OF LINES PAID: 1,693.00
+=====================================================================
